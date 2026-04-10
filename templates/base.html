@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}JobPortal{% endblock %} | JobPortal</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236B2FD9'%3E%3Cpath d='M20 6h-2.18c.07-.44.18-.88.18-1.36C18 2.51 15.5 0 12 0S6 2.51 6 4.64C6 5.12 6.11 5.56 6.18 6H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-8-4c1.68 0 3 1.36 3 2.64C15 5.6 13.7 7 12 7S9 5.6 9 4.64C9 3.36 10.32 2 12 2zM4 20V8h16v12H4z'/%3E%3C/svg%3E">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="{% url 'home' %}" class="navbar-brand">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.36C18 2.51 15.5 0 12 0S6 2.51 6 4.64C6 5.12 6.11 5.56 6.18 6H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-8-4c1.68 0 3 1.36 3 2.64C15 5.6 13.7 7 12 7S9 5.6 9 4.64C9 3.36 10.32 2 12 2zM4 20V8h16v12H4z"/></svg>
+    JobPortal
+  </a>
+
+  <div class="nav-links">
+    <a href="{% url 'job_list' %}" class="nav-link {% if request.resolver_match.url_name == 'job_list' %}active{% endif %}">Browse Jobs</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}" class="nav-link {% if 'dashboard' in request.path %}active{% endif %}">Dashboard</a>
+      {% if user.is_company %}
+        <a href="{% url 'job_create' %}" class="btn btn-primary btn-sm">Post a Job</a>
+      {% endif %}
+      <div class="nav-user-menu">
+        <button class="nav-avatar" onclick="toggleDropdown()" id="avatarBtn">
+          {% if user.first_name %}{{ user.first_name.0 }}{{ user.last_name.0 }}{% else %}{{ user.username.0|upper }}{% endif %}
+        </button>
+        <div class="dropdown-menu-custom" id="dropdownMenu">
+          <div style="padding:10px 12px; border-bottom:1px solid var(--gray-200); margin-bottom:4px;">
+            <div style="font-weight:600;font-size:0.9rem;">{{ user.get_full_name|default:user.username }}</div>
+            <div style="font-size:0.78rem;color:var(--gray-400);">{{ user.get_role_display }}</div>
+          </div>
+          <a href="{% url 'profile_edit' %}" class="dropdown-item-custom">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Edit Profile
+          </a>
+          <a href="{% url 'dashboard' %}" class="dropdown-item-custom">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Dashboard
+          </a>
+          {% if user.is_candidate %}
+          <a href="{% url 'application_list' %}" class="dropdown-item-custom">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+            My Applications
+          </a>
+          {% endif %}
+          <div class="dropdown-divider"></div>
+          <a href="{% url 'logout' %}" class="dropdown-item-custom danger">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Sign Out
+          </a>
+        </div>
+      </div>
+    {% else %}
+      <a href="{% url 'login' %}" class="btn btn-outline btn-sm">Sign In</a>
+      <a href="{% url 'register_candidate' %}" class="btn btn-primary btn-sm">Get Started</a>
+    {% endif %}
+  </div>
+</nav>
+
+<main>
+  {% if messages %}
+    <div style="position:fixed;top:80px;right:20px;z-index:999;width:320px;">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}" style="margin-bottom:8px;box-shadow:var(--shadow);">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="grid-3">
+      <div>
+        <div class="footer-brand">JobPortal</div>
+        <p style="font-size:0.85rem;line-height:1.7;">Connecting talented professionals with the right opportunities.</p>
+      </div>
+      <div>
+        <div style="font-weight:600;color:white;margin-bottom:12px;font-size:0.9rem;">For Job Seekers</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:0.85rem;">
+          <a href="{% url 'job_list' %}" style="color:rgba(255,255,255,0.6);">Browse Jobs</a>
+          <a href="{% url 'register_candidate' %}" style="color:rgba(255,255,255,0.6);">Create Account</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:600;color:white;margin-bottom:12px;font-size:0.9rem;">For Employers</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:0.85rem;">
+          <a href="{% url 'register_company' %}" style="color:rgba(255,255,255,0.6);">Post Jobs</a>
+          <a href="{% url 'login' %}" style="color:rgba(255,255,255,0.6);">Company Login</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-copy">© 2024 JobPortal. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+function toggleDropdown() {
+  document.getElementById('dropdownMenu').classList.toggle('show');
+}
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.nav-user-menu')) {
+    document.getElementById('dropdownMenu')?.classList.remove('show');
+  }
+});
+setTimeout(() => {
+  document.querySelectorAll('.alert').forEach(a => {
+    a.style.transition = 'opacity 0.5s';
+    a.style.opacity = '0';
+    setTimeout(() => a.remove(), 500);
+  });
+}, 4000);
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

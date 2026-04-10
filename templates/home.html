@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Find Your Dream Job{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-content">
+    <h1>Find Your Next<br><em>Career Move</em></h1>
+    <p>Discover thousands of job opportunities from top companies across every industry.</p>
+    <form class="search-bar" action="{% url 'job_list' %}" method="get">
+      <svg width="20" height="20" fill="none" stroke="#9CA3AF" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-left:4px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" name="keyword" placeholder="Job title, skills, or keywords...">
+      <button type="submit" class="btn btn-primary">Search Jobs</button>
+    </form>
+    <div class="hero-stats">
+      <div class="hero-stat"><strong>{{ total_jobs }}+</strong>Active Jobs</div>
+      <div class="hero-stat"><strong>500+</strong>Companies</div>
+      <div class="hero-stat"><strong>10K+</strong>Candidates</div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <section class="section">
+    <div class="text-center mb-4">
+      <h2 class="section-title">Featured Opportunities</h2>
+      <p class="section-subtitle">Hand-picked jobs from verified companies</p>
+    </div>
+    {% if featured_jobs %}
+    <div class="grid-3">
+      {% for job in featured_jobs %}
+      <div class="card job-card">
+        <div class="job-card-header">
+          <div class="company-logo">
+            {% if job.company.company_profile.logo %}
+              <img src="{{ job.company.company_profile.logo.url }}" alt="">
+            {% else %}
+              {{ job.company.company_profile.company_name|slice:":1"|upper }}
+            {% endif %}
+          </div>
+          <div>
+            <div class="job-card-title">{{ job.title }}</div>
+            <div class="job-card-company">{{ job.company.company_profile.company_name }}</div>
+          </div>
+        </div>
+        <div class="job-card-meta">
+          <span class="badge badge-purple">{{ job.get_job_type_display }}</span>
+          <span class="badge badge-gray">{{ job.get_experience_level_display }}</span>
+        </div>
+        <div style="font-size:0.85rem;color:var(--gray-600);margin-bottom:14px;display:flex;align-items:center;gap:6px;">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          {{ job.location }}
+        </div>
+        <div class="job-card-footer">
+          <span class="job-card-salary">{{ job.salary_display }}</span>
+          <a href="{% url 'job_detail' job.pk %}" class="btn btn-outline btn-sm">View Job</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="{% url 'job_list' %}" class="btn btn-primary btn-lg">View All Jobs</a>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p>No jobs posted yet. <a href="{% url 'register_company' %}">Be the first to post!</a></p>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="section" style="border-top:1px solid var(--gray-200);">
+    <div class="grid-2" style="align-items:center;gap:48px;">
+      <div>
+        <h2 style="font-size:2.2rem;margin-bottom:16px;">For Job Seekers</h2>
+        <p style="color:var(--gray-600);margin-bottom:24px;line-height:1.8;">Create your profile, upload your resume, and apply to thousands of jobs with a single click. Track your applications in real-time.</p>
+        <a href="{% url 'register_candidate' %}" class="btn btn-primary">Create Free Account</a>
+      </div>
+      <div style="background:var(--primary-pale);border-radius:20px;padding:32px;">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          {% for step, text in steps_candidate %}
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;flex-shrink:0;">{{ forloop.counter }}</div>
+            <span style="font-weight:500;">{{ text }}</span>
+          </div>
+          {% empty %}
+         {% for text in steps %}
+<div style="display:flex;align-items:center;gap:14px;">
+  <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;flex-shrink:0;">{{ forloop.counter }}</div>
+  <span style="font-weight:500;">{{ text }}</span>
+</div>
+{% endfor %}
+          <!-- {% endfor %} -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="border-top:1px solid var(--gray-200);">
+    <div class="grid-2" style="align-items:center;gap:48px;">
+      <div style="background:linear-gradient(135deg,var(--secondary),var(--primary));border-radius:20px;padding:32px;">
+        <div style="color:white;font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:16px;">Hire Top Talent</div>
+        <p style="color:rgba(255,255,255,0.8);font-size:0.9rem;line-height:1.8;">Post job listings, review applications, shortlist candidates, and schedule interviews — all in one place.</p>
+      </div>
+      <div>
+        <h2 style="font-size:2.2rem;margin-bottom:16px;">For Employers</h2>
+        <p style="color:var(--gray-600);margin-bottom:24px;line-height:1.8;">Reach thousands of qualified candidates. Our platform makes hiring simple, fast, and effective.</p>
+        <a href="{% url 'register_company' %}" class="btn btn-primary">Post a Job Free</a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="container" style="padding-top:40px;padding-bottom:60px;">
+  <div class="page-header">
+    <h1 class="page-title">{{ title }}</h1>
+  </div>
+  <div style="max-width:800px;">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="card mb-3">
+        <h4 style="margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--gray-200);">Basic Information</h4>
+        <div class="form-group">
+          <label class="form-label">Job Title *</label>
+          <input type="text" name="title" class="form-control" value="{{ form.title.value|default:'' }}" placeholder="e.g. Senior Django Developer">
+          {% if form.title.errors %}<div class="invalid-feedback" style="display:block;">{{ form.title.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Job Type *</label>
+            <select name="job_type" class="form-control">
+              {% for val, label in form.fields.job_type.choices %}
+                <option value="{{ val }}" {% if form.job_type.value == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Experience Level *</label>
+            <select name="experience_level" class="form-control">
+              {% for val, label in form.fields.experience_level.choices %}
+                <option value="{{ val }}" {% if form.experience_level.value == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location *</label>
+          <input type="text" name="location" class="form-control" value="{{ form.location.value|default:'' }}" placeholder="e.g. Chennai, Tamil Nadu or Remote">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Required Skills</label>
+          <input type="text" name="skills_required" class="form-control" value="{{ form.skills_required.value|default:'' }}" placeholder="Python, Django, MySQL, REST API">
+          <div class="form-hint">Comma-separated list of required skills</div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <h4 style="margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--gray-200);">Job Details</h4>
+        <div class="form-group">
+          <label class="form-label">Job Description *</label>
+          <textarea name="description" class="form-control" rows="6" placeholder="Describe the role and what the candidate will be doing...">{{ form.description.value|default:'' }}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Responsibilities</label>
+          <textarea name="responsibilities" class="form-control" rows="5" placeholder="List the key responsibilities...">{{ form.responsibilities.value|default:'' }}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Requirements</label>
+          <textarea name="requirements" class="form-control" rows="5" placeholder="List what qualifications, experience or skills are required...">{{ form.requirements.value|default:'' }}</textarea>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <h4 style="margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--gray-200);">Compensation & Deadline</h4>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Min Salary</label>
+            <input type="number" name="salary_min" class="form-control" value="{{ form.salary_min.value|default:'' }}" placeholder="e.g. 500000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Max Salary</label>
+            <input type="number" name="salary_max" class="form-control" value="{{ form.salary_max.value|default:'' }}" placeholder="e.g. 1000000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Currency</label>
+            <select name="salary_currency" class="form-control">
+              <option value="INR" {% if form.salary_currency.value == 'INR' %}selected{% endif %}>INR</option>
+              <option value="USD" {% if form.salary_currency.value == 'USD' %}selected{% endif %}>USD</option>
+              <option value="EUR" {% if form.salary_currency.value == 'EUR' %}selected{% endif %}>EUR</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Application Deadline</label>
+            <input type="date" name="deadline" class="form-control" value="{{ form.deadline.value|default:'' }}">
+          </div>
+          <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:20px;">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:500;">
+              <input type="checkbox" name="is_active" {% if form.is_active.value %}checked{% endif %} style="width:18px;height:18px;accent-color:var(--primary);">
+              Mark as Active (visible to candidates)
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;">
+        <button type="submit" class="btn btn-primary">{{ title }}</button>
+        <a href="{% url 'company_dashboard' %}" class="btn btn-secondary">Cancel</a>
+        {% if job %}
+          <a href="{% url 'job_delete' job.pk %}" class="btn btn-danger" style="margin-left:auto;" onclick="return confirm('Delete this job?')">Delete Job</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

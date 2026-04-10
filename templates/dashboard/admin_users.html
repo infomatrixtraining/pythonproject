@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users{% endblock %}
+{% block content %}
+<div class="container" style="padding-top:36px;padding-bottom:60px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;">
+    <div>
+      <h1 class="page-title">Manage Users</h1>
+      <p class="page-subtitle">View and manage all registered users</p>
+    </div>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Role</th>
+          <th>Email</th>
+          <th>Joined</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--primary-pale);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;flex-shrink:0;">
+                {{ u.username|slice:":1"|upper }}
+              </div>
+              <div>
+                <div style="font-weight:600;">{{ u.get_full_name|default:u.username }}</div>
+                <div style="font-size:0.78rem;color:var(--gray-400);">@{{ u.username }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="badge {% if u.role == 'company' %}badge-blue{% elif u.role == 'admin' %}badge-purple{% else %}badge-gray{% endif %}">
+              {{ u.get_role_display }}
+            </span>
+          </td>
+          <td style="font-size:0.875rem;">{{ u.email }}</td>
+          <td style="font-size:0.82rem;color:var(--gray-400);">{{ u.date_joined|date:"M d, Y" }}</td>
+          <td>
+            {% if u.is_active %}<span class="badge badge-green">Active</span>{% else %}<span class="badge badge-red">Inactive</span>{% endif %}
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              {% if u != request.user %}
+                <a href="{% url 'toggle_user' u.pk %}" class="btn btn-secondary btn-sm">
+                  {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                </a>
+                <form method="post" action="{% url 'delete_user' u.pk %}" style="display:inline;">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete user {{ u.username }}?')">Delete</button>
+                </form>
+              {% else %}
+                <span style="font-size:0.8rem;color:var(--gray-400);">You</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="container" style="padding-top:36px;padding-bottom:60px;">
+  <div class="page-header">
+    <h1 class="page-title">Admin Dashboard</h1>
+    <p class="page-subtitle">Manage all users, jobs and applications across the platform</p>
+  </div>
+
+  <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:32px;">
+    <div class="stat-card">
+      <div class="stat-icon purple"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <div><div class="stat-value">{{ stats.total_users }}</div><div class="stat-label">Total Users</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+      <div><div class="stat-value">{{ stats.candidates }}</div><div class="stat-label">Candidates</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+      <div><div class="stat-value">{{ stats.companies }}</div><div class="stat-label">Companies</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 13.255A23.931 23.931 0 0 1 12 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2m4 6h.01M5 20h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z"/></svg></div>
+      <div><div class="stat-value">{{ stats.total_jobs }}</div><div class="stat-label">Total Jobs</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg></div>
+      <div><div class="stat-value">{{ stats.active_jobs }}</div><div class="stat-label">Active Jobs</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div>
+      <div><div class="stat-value">{{ stats.total_applications }}</div><div class="stat-label">Applications</div></div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="align-items:start;">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h4>Recent Jobs</h4>
+        <a href="{% url 'job_list' %}" style="font-size:0.85rem;color:var(--primary);">View All</a>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        {% for job in recent_jobs %}
+        <div class="card" style="padding:14px 18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <a href="{% url 'job_detail' job.pk %}" style="font-weight:600;font-size:0.9rem;color:var(--gray-800);">{{ job.title }}</a>
+              <div style="font-size:0.78rem;color:var(--primary);">{{ job.company.company_profile.company_name }}</div>
+              <div style="font-size:0.75rem;color:var(--gray-400);">{{ job.created_at|date:"M d, Y" }}</div>
+            </div>
+            <div>
+              {% if job.is_active %}<span class="badge badge-green" style="font-size:0.75rem;">Active</span>
+              {% else %}<span class="badge badge-red" style="font-size:0.75rem;">Inactive</span>{% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h4>Recent Users</h4>
+        <a href="{% url 'admin_users' %}" style="font-size:0.85rem;color:var(--primary);">Manage All</a>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        {% for u in recent_users %}
+        <div class="card" style="padding:14px 18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--primary-pale);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;">
+                {{ u.username|slice:":1"|upper }}
+              </div>
+              <div>
+                <div style="font-weight:600;font-size:0.9rem;">{{ u.get_full_name|default:u.username }}</div>
+                <div style="font-size:0.75rem;color:var(--gray-400);">{{ u.email }}</div>
+              </div>
+            </div>
+            <span class="badge {% if u.role == 'company' %}badge-blue{% elif u.role == 'admin' %}badge-purple{% else %}badge-gray{% endif %}" style="font-size:0.75rem;">{{ u.get_role_display }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:28px;display:flex;gap:12px;">
+    <a href="{% url 'admin_users' %}" class="btn btn-primary">Manage Users</a>
+    <a href="{% url 'job_list' %}" class="btn btn-outline">View All Jobs</a>
+    <a href="/admin/" class="btn btn-secondary">Django Admin</a>
+  </div>
+</div>
+{% endblock %}

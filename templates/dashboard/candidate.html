@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Candidate Dashboard{% endblock %}
+{% block content %}
+<div class="container" style="padding-top:36px;padding-bottom:60px;">
+  <div class="page-header">
+    <h1 class="page-title">Welcome back, {{ request.user.first_name|default:request.user.username }}</h1>
+    <p class="page-subtitle">Track your applications and discover new opportunities</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon purple">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+      </div>
+      <div><div class="stat-value">{{ stats.total_applications }}</div><div class="stat-label">Total Applied</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+      </div>
+      <div><div class="stat-value">{{ stats.pending }}</div><div class="stat-label">Under Review</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20,6 9,17 4,12"/></svg>
+      </div>
+      <div><div class="stat-value">{{ stats.shortlisted }}</div><div class="stat-label">Shortlisted</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon red">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      </div>
+      <div><div class="stat-value">{{ stats.rejected }}</div><div class="stat-label">Not Selected</div></div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="align-items:start;">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h4>Recent Applications</h4>
+        <a href="{% url 'application_list' %}" style="font-size:0.85rem;color:var(--primary);">View All</a>
+      </div>
+      {% if applications %}
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          {% for app in applications %}
+          <div class="card" style="padding:16px 20px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <div>
+                <a href="{% url 'job_detail' app.job.pk %}" style="font-weight:600;color:var(--gray-800);">{{ app.job.title }}</a>
+                <div style="font-size:0.82rem;color:var(--primary);margin:2px 0;">{{ app.job.company.company_profile.company_name }}</div>
+                <div style="font-size:0.78rem;color:var(--gray-400);">{{ app.applied_at|date:"M d, Y" }}</div>
+              </div>
+              <span class="badge status-{{ app.status }}" style="font-size:0.78rem;">{{ app.get_status_display }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding:40px 20px;">
+          <p style="color:var(--gray-400);">No applications yet</p>
+          <a href="{% url 'job_list' %}" class="btn btn-primary btn-sm">Browse Jobs</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <div>
+      <div style="margin-bottom:16px;"><h4>Profile Completion</h4></div>
+      <div class="card">
+        {% with profile=request.user.candidate_profile %}
+        {% if profile %}
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          {% for label, val in profile_items %}
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.875rem;">
+            <span style="color:var(--gray-600);">{{ label }}</span>
+            {% if val %}<span style="color:var(--success);">&#10003; Complete</span>{% else %}<span style="color:var(--gray-400);">Incomplete</span>{% endif %}
+          </div>
+          {% empty %}
+          {% for label, field in profile_checks %}
+          {% endfor %}
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.875rem;">
+            <span style="color:var(--gray-600);">Headline</span>
+            {% if profile.headline %}<span style="color:var(--success);">&#10003; Complete</span>{% else %}<span style="color:var(--gray-400);">Incomplete</span>{% endif %}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.875rem;">
+            <span style="color:var(--gray-600);">Skills</span>
+            {% if profile.skills %}<span style="color:var(--success);">&#10003; Complete</span>{% else %}<span style="color:var(--gray-400);">Incomplete</span>{% endif %}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.875rem;">
+            <span style="color:var(--gray-600);">Resume</span>
+            {% if profile.resume %}<span style="color:var(--success);">&#10003; Uploaded</span>{% else %}<span style="color:var(--warning);">Missing</span>{% endif %}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.875rem;">
+            <span style="color:var(--gray-600);">Bio</span>
+            {% if profile.bio %}<span style="color:var(--success);">&#10003; Complete</span>{% else %}<span style="color:var(--gray-400);">Incomplete</span>{% endif %}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.875rem;">
+            <span style="color:var(--gray-600);">Location</span>
+            {% if profile.location %}<span style="color:var(--success);">&#10003; Complete</span>{% else %}<span style="color:var(--gray-400);">Incomplete</span>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--gray-200);">
+          <a href="{% url 'profile_edit' %}" class="btn btn-primary btn-sm w-full" style="justify-content:center;">Complete Profile</a>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;">
+        <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+          <h4>Quick Actions</h4>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <a href="{% url 'job_list' %}" class="card" style="padding:14px 18px;display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--gray-800);">
+            <svg width="20" height="20" fill="none" stroke="var(--primary)" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span style="font-weight:500;">Search New Jobs</span>
+          </a>
+          <a href="{% url 'application_list' %}" class="card" style="padding:14px 18px;display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--gray-800);">
+            <svg width="20" height="20" fill="none" stroke="var(--primary)" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+            <span style="font-weight:500;">All Applications</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

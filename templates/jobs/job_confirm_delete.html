@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Delete Job{% endblock %}
+{% block content %}
+<div class="container" style="padding-top:80px;padding-bottom:60px;">
+  <div style="max-width:480px;margin:0 auto;" class="card text-center">
+    <div style="width:64px;height:64px;background:#FEE2E2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+      <svg width="28" height="28" fill="none" stroke="var(--danger)" stroke-width="2" viewBox="0 0 24 24"><polyline points="3,6 5,6 21,6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+    </div>
+    <h3 style="margin-bottom:8px;">Delete Job Posting?</h3>
+    <p style="color:var(--gray-600);margin-bottom:24px;">This will permanently delete <strong>{{ job.title }}</strong> and all its applications. This action cannot be undone.</p>
+    <div style="display:flex;gap:12px;justify-content:center;">
+      <form method="post">{% csrf_token %}<button type="submit" class="btn btn-danger">Yes, Delete</button></form>
+      <a href="{% url 'job_detail' job.pk %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

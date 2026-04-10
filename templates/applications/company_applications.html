@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Applicants{% endblock %}
+{% block content %}
+<div class="container" style="padding-top:40px;padding-bottom:60px;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;">
+    <div>
+      <h1 class="page-title">Applications</h1>
+      <p class="page-subtitle">Review and manage candidate applications</p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <form method="get">
+        <select name="job" class="form-control" onchange="this.form.submit()" style="width:220px;">
+          <option value="">All Jobs</option>
+          {% for j in jobs %}
+            <option value="{{ j.pk }}" {% if selected_job == j.pk|stringformat:"s" %}selected{% endif %}>{{ j.title }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+  </div>
+
+  {% if applications %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Candidate</th>
+          <th>Job Position</th>
+          <th>Applied</th>
+          <th>Status</th>
+          <th>Resume</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td>
+            <div style="font-weight:600;">{{ app.candidate.get_full_name|default:app.candidate.username }}</div>
+            <div style="font-size:0.8rem;color:var(--gray-400);">{{ app.candidate.email }}</div>
+            {% if app.candidate.candidate_profile.headline %}
+              <div style="font-size:0.78rem;color:var(--primary);">{{ app.candidate.candidate_profile.headline }}</div>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'job_detail' app.job.pk %}" style="font-weight:500;">{{ app.job.title }}</a>
+          </td>
+          <td style="color:var(--gray-400);font-size:0.85rem;">{{ app.applied_at|date:"M d, Y" }}</td>
+          <td><span class="badge status-{{ app.status }}" style="padding:5px 12px;">{{ app.get_status_display }}</span></td>
+          <td>
+            {% if app.resume %}
+              <a href="{{ app.resume.url }}" target="_blank" class="btn btn-secondary btn-sm">View</a>
+            {% else %}
+              <span style="color:var(--gray-400);font-size:0.82rem;">None</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'update_status' app.pk %}" class="btn btn-outline btn-sm">Update</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if applications.has_other_pages %}
+  <div class="pagination">
+    {% if applications.has_previous %}<a href="?page={{ applications.previous_page_number }}{% if selected_job %}&job={{ selected_job }}{% endif %}" class="page-btn">&laquo;</a>{% endif %}
+    {% for num in applications.paginator.page_range %}
+      {% if applications.number == num %}<span class="page-btn active">{{ num }}</span>
+      {% else %}<a href="?page={{ num }}{% if selected_job %}&job={{ selected_job }}{% endif %}" class="page-btn">{{ num }}</a>{% endif %}
+    {% endfor %}
+    {% if applications.has_next %}<a href="?page={{ applications.next_page_number }}{% if selected_job %}&job={{ selected_job }}{% endif %}" class="page-btn">&raquo;</a>{% endif %}
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="empty-state">
+    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <h3>No applications yet</h3>
+    <p>Applications will appear here once candidates start applying</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
